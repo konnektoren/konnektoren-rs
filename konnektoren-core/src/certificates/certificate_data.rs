@@ -71,7 +71,12 @@ impl CertificateData {
         let data = self.to_base64()?;
         let mut sha256 = Sha256::new();
         sha256.update(data);
-        Ok(format!("{:X}", sha256.finalize()).into_bytes())
+        let hex: String = sha256
+            .finalize()
+            .iter()
+            .map(|byte| format!("{byte:02X}"))
+            .collect();
+        Ok(hex.into_bytes())
     }
 
     pub fn to_base64(&self) -> Result<String> {

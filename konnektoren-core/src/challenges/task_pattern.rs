@@ -1,5 +1,4 @@
-use rand::seq::SliceRandom;
-use rand::thread_rng;
+use rand::seq::IndexedRandom;
 #[cfg(feature = "schema")]
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -81,11 +80,8 @@ impl TaskPattern {
                     })
                     .unwrap_or(0..=items.len() - 1);
 
-                let mut rng = thread_rng();
-                items[range]
-                    .choose_multiple(&mut rng, *n)
-                    .cloned()
-                    .collect()
+                let mut rng = rand::rng();
+                items[range].sample(&mut rng, *n).cloned().collect()
             }
         }
     }

@@ -117,7 +117,14 @@ impl<S: AssetSource + ?Sized> ZipSource<S> {
                     message: error.to_string(),
                 }
             })?;
-            entries.insert(file.name().to_owned(), bytes);
+            let name = file
+                .name()
+                .map_err(|error| AssetError::Load {
+                    path: self.archive_path.clone(),
+                    message: error.to_string(),
+                })?
+                .into_owned();
+            entries.insert(name, bytes);
         }
         Ok(Arc::new(entries))
     }

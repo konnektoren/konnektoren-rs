@@ -34,3 +34,12 @@ fn issued_certificates_still_verify() {
         assert!(certificate.verify().unwrap(), "{}", certificate.date);
     }
 }
+
+#[test]
+fn certificate_hash_is_uppercase_hex() {
+    let certificate = CertificateData::from_base64(ISSUED_WITH_CHRONO[0]).unwrap();
+    assert_eq!(
+        certificate.to_sha256().unwrap(),
+        b"FD7A9981268381219CE13B835BE1C1221C5FE2A06DA18CE61406D1AD11D82E40"
+    );
+}

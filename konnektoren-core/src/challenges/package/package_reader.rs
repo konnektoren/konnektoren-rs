@@ -26,7 +26,10 @@ impl PackageReader {
             let mut file = archive
                 .by_index(i)
                 .map_err(|e| format!("Failed to read file from archive: {}", e))?;
-            let file_name = file.name().to_string();
+            let file_name = file
+                .name()
+                .map_err(|e| format!("Failed to read file name from archive: {}", e))?
+                .into_owned();
 
             let mut contents = Vec::new();
             file.read_to_end(&mut contents)
