@@ -9,6 +9,11 @@ license = { workspace = true }
 repository = { workspace = true }
 authors = { workspace = true }
 
+[package.metadata.release]
+tag = true
+tag-name = "v{{version}}"
+pre-release-hook = ["git", "cliff", "--offline", "--no-exec", "--tag", "v{{version}}", "--output", "CHANGELOG.md"]
+
 [lib]
 crate-type = ["rlib"]
 
