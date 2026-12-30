@@ -2,7 +2,6 @@ use ratatui::backend::CrosstermBackend;
 use ratatui::layout::Rect;
 use ratatui::{Terminal, TerminalOptions, Viewport};
 use russh::keys::Algorithm;
-use russh::keys::ssh_key::PublicKey;
 use russh::server::*;
 use russh::{Channel, ChannelId, Pty};
 use std::collections::HashMap;
@@ -148,14 +147,12 @@ impl SshServer {
             }
         });
 
-        let config = Config {
-            inactivity_timeout: Some(std::time::Duration::from_secs(3600)),
-            auth_rejection_time: std::time::Duration::from_secs(3),
-            auth_rejection_time_initial: Some(std::time::Duration::from_secs(0)),
-            keys: vec![Self::load_or_generate_key()],
-            nodelay: true,
-            ..Default::default()
-        };
+        let mut config = Config::default();
+        config.inactivity_timeout = Some(std::time::Duration::from_secs(3600));
+        config.auth_rejection_time = std::time::Duration::from_secs(3);
+        config.auth_rejection_time_initial = Some(std::time::Duration::from_secs(0));
+        config.keys = vec![Self::load_or_generate_key()];
+        config.nodelay = true;
 
         info!("Starting SSH server on {}:{}", addr, port);
         self.run_on_address(Arc::new(config), (addr, port))
@@ -238,7 +235,7 @@ impl Handler for SshServer {
     async fn auth_publickey(
         &mut self,
         user: &str,
-        _: &PublicKey,
+        _: VerifiedPublicKey<'_>,
     ) -> std::result::Result<Auth, Self::Error> {
         info!("Public key auth for user: {}", user);
 
