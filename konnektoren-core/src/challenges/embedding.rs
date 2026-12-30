@@ -134,14 +134,14 @@ impl<Inner: Playable, Outer: Playable> ChallengeEmbedding<Inner, Outer> {
     }
 
     /// Embed through one more level: `Inner` in `Outer`, `Outer` in `Third`.
-    pub fn then<Third: Playable>(
+    pub fn then<Third>(
         &self,
         next: &ChallengeEmbedding<Outer, Third>,
     ) -> ChallengeEmbedding<Inner, Third>
     where
         Inner: 'static,
         Outer: 'static,
-        Third: 'static,
+        Third: Playable + 'static,
         Inner::Result: 'static,
         Outer::Result: 'static,
         Inner::Input: 'static,

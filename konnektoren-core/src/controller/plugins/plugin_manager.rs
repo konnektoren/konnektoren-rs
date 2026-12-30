@@ -26,7 +26,7 @@ impl<C: GameChallenge> PluginManager<C> {
     }
 
     pub fn init_plugins(&mut self) -> Result<(), ControllerPluginError> {
-        for (_, plugin) in self.plugins.iter() {
+        for plugin in self.plugins.values() {
             plugin.init()?;
         }
         Ok(())
@@ -46,7 +46,7 @@ impl<C: GameChallenge> PluginManager<C> {
         &self,
         game_controller: &Arc<dyn GameControllerTrait<C>>,
     ) -> Result<(), ControllerPluginError> {
-        for (_, plugin) in self.plugins.iter() {
+        for plugin in self.plugins.values() {
             plugin.unload(game_controller.clone())?;
         }
         Ok(())

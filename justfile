@@ -26,6 +26,14 @@ build:
 test:
     cargo test --workspace
 
+# Format code
+fmt:
+    cargo fmt --all
+
+# Check formatting (used by CI)
+fmt-check:
+    cargo fmt --all --check
+
 # Run linter
 lint:
     cargo clippy --workspace -- -D warnings
@@ -89,8 +97,10 @@ setup:
     cargo install cargo-cyclonedx
     cargo install git-cliff
 
-# Pre-commit checks
-pre-commit: lint test
+# Run all checks before a commit
+check: fmt-check lint test
+
+alias pre-commit := check
 
 tui +ARGS="":
     cargo run -p konnektoren-tui -- {{ ARGS }}

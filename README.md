@@ -148,7 +148,7 @@ This project uses a `Justfile` for simplified command execution. Here are some c
 *   **`just changelog`**: Generate changelog.
 *   **`just clean`**: Cleans build artifacts.
 *   **`just setup`**: Sets up the development environment.
-*   **`just pre-commit`**: Runs pre-commit checks (lint and test).
+*   **`just check`**: Runs all checks before a commit (formatting, lint and tests).
 *   **`just core build`**: Builds the konnektoren core package.
 *   **`just platform build`**: Builds the konnektoren platform package.
 *   **`just tests test`**: Run tests.
