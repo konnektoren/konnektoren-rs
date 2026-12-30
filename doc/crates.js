@@ -1,2 +1,2 @@
-window.ALL_CRATES = ["konnektoren_rs"];
-//{"start":21,"fragment_lengths":[16]}
+window.ALL_CRATES = [{"c":"konnektoren_rs"}];
+//{"start":21,"fragment_lengths":[22]}
