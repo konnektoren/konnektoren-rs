@@ -2504,7 +2504,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-asset-loader"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "cucumber",
  "futures",
@@ -2517,7 +2517,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-asset-loader-derive"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2526,7 +2526,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-content"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "jiff",
  "konnektoren-platform",
@@ -2538,7 +2538,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-core"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "ab_glyph",
  "base64 0.23.1",
@@ -2583,7 +2583,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-page"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "critical-section",
  "getrandom 0.4.4",
@@ -2594,7 +2594,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-platform"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "figment2",
  "futures",
@@ -2617,7 +2617,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-rs"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "konnektoren-content",
  "konnektoren-core",
@@ -2626,7 +2626,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-tests"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "base64 0.23.1",
  "cucumber",
@@ -2645,7 +2645,7 @@ dependencies = [
 
 [[package]]
 name = "konnektoren-tui"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "clap",
  "crossterm 0.29.0",
