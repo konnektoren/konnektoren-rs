@@ -41,7 +41,7 @@ js = [
 [dependencies]
 # Core dependencies
 base64 = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 country-emoji = { workspace = true }
 eval = { workspace = true, optional = true }
 isolang = { workspace = true }
@@ -77,6 +77,10 @@ wasm-bindgen = { workspace = true, optional = true, features = ["serde-serialize
 wasm-bindgen-futures = { workspace = true, optional = true }
 web-sys = { workspace = true, optional = true, features = ["Window"] }
 zip = { workspace = true, optional = true, features = ["deflate"] }
+
+# `Timestamp::now` panics in browsers without this feature.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+jiff = { workspace = true, features = ["js"] }
 
 [dev-dependencies]
 tracing-subscriber = { workspace = true }

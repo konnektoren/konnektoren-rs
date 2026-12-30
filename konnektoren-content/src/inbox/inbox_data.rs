@@ -25,8 +25,6 @@ mod tests {
 
     #[test]
     fn test_message_structure() {
-        use chrono::Datelike;
-
         let inbox_data = load();
         let first = &inbox_data.messages[0];
 
@@ -36,7 +34,13 @@ mod tests {
         );
         assert_eq!(first.sender, "Konnektoren Team");
         assert!(first.content.contains("Welcome to your Konnektoren inbox"));
-        assert_eq!(first.timestamp.year(), 2024);
+        assert_eq!(
+            first
+                .timestamp
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                .year(),
+            2024
+        );
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use crate::tag::Tag;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use konnektoren_platform::i18n::{Language, TranslationMap};
 use serde::{Deserialize, Serialize};
 
@@ -13,7 +13,7 @@ pub struct Message {
     #[serde(default)]
     pub id: Option<String>,
     #[cfg_attr(feature = "schema", schemars(with = "String"))]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub sender: String,
     pub content: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

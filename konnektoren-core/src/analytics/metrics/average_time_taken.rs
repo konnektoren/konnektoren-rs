@@ -1,13 +1,13 @@
 use super::super::Trend;
 use super::Metric;
 use crate::challenges::{ChallengeHistory, Timed};
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 #[derive(Clone, PartialEq, Default, Debug)]
 pub struct AverageTimeTakenMetric {
     history: ChallengeHistory,
 
-    reference_time: DateTime<Utc>,
+    reference_time: Timestamp,
 }
 
 impl AverageTimeTakenMetric {
@@ -17,7 +17,7 @@ impl AverageTimeTakenMetric {
             .iter()
             .filter_map(|c| c.end_time())
             .max()
-            .unwrap_or_else(Utc::now);
+            .unwrap_or_else(Timestamp::now);
 
         AverageTimeTakenMetric {
             history,
@@ -38,16 +38,16 @@ impl AverageTimeTakenMetric {
             return None;
         }
 
-        let total_duration: Duration = completed_challenges
+        let total_duration: SignedDuration = completed_challenges
             .iter()
             .filter_map(|challenge| challenge.elapsed_time())
             .sum();
 
         let average_duration = total_duration / (completed_challenges.len() as i32);
-        Some(average_duration.num_seconds() as f64)
+        Some(average_duration.as_secs() as f64)
     }
 
-    pub fn get_trend(&self, time_window: Duration) -> Trend {
+    pub fn get_trend(&self, time_window: SignedDuration) -> Trend {
         let window_start = self.reference_time - time_window;
 
         // Split challenges into recent and older, sorting by start time
@@ -67,22 +67,22 @@ impl AverageTimeTakenMetric {
         let recent_avg_time = if recent_challenges.is_empty() {
             0.0
         } else {
-            let recent_total_duration: Duration = recent_challenges
+            let recent_total_duration: SignedDuration = recent_challenges
                 .iter()
                 .filter_map(|c| c.elapsed_time())
                 .sum();
-            recent_total_duration.num_seconds() as f64 / recent_challenges.len() as f64
+            recent_total_duration.as_secs() as f64 / recent_challenges.len() as f64
         };
 
         // Calculate average time for older challenges
         let older_avg_time = if older_challenges.is_empty() {
             recent_avg_time // If no older challenges, use recent rate as baseline
         } else {
-            let older_total_duration: Duration = older_challenges
+            let older_total_duration: SignedDuration = older_challenges
                 .iter()
                 .filter_map(|c| c.elapsed_time())
                 .sum();
-            older_total_duration.num_seconds() as f64 / older_challenges.len() as f64
+            older_total_duration.as_secs() as f64 / older_challenges.len() as f64
         };
 
         // Calculate trend value as the difference between recent and older success rates
@@ -109,7 +109,7 @@ impl Metric for AverageTimeTakenMetric {
 mod tests {
     use super::*;
     use crate::challenges::{Challenge, ChallengeConfig, ChallengeHistory, ChallengeType};
-    use chrono::{Duration, Utc};
+    use jiff::{SignedDuration, Timestamp};
 
     #[test]
     fn test_average_time_taken_no_challenges() {
@@ -135,14 +135,14 @@ mod tests {
 
         // Challenge 1: 10 seconds
         let mut challenge1 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
-        challenge1.start_time = Some(Utc::now() - Duration::seconds(10));
-        challenge1.end_time = Some(Utc::now());
+        challenge1.start_time = Some(Timestamp::now() - SignedDuration::from_secs(10));
+        challenge1.end_time = Some(Timestamp::now());
         history.add_challenge(challenge1);
 
         // Challenge 2: 20 seconds
         let mut challenge2 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
-        challenge2.start_time = Some(Utc::now() - Duration::seconds(20));
-        challenge2.end_time = Some(Utc::now());
+        challenge2.start_time = Some(Timestamp::now() - SignedDuration::from_secs(20));
+        challenge2.end_time = Some(Timestamp::now());
         history.add_challenge(challenge2);
 
         let metric = AverageTimeTakenMetric::new(history);
@@ -155,18 +155,19 @@ mod tests {
 
         // Older challenge: 20 seconds
         let mut challenge1 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
-        challenge1.start_time = Some(Utc::now() - Duration::days(1) - Duration::seconds(20));
-        challenge1.end_time = Some(Utc::now() - Duration::days(1));
+        challenge1.start_time =
+            Some(Timestamp::now() - SignedDuration::from_hours(24) - SignedDuration::from_secs(20));
+        challenge1.end_time = Some(Timestamp::now() - SignedDuration::from_hours(24));
         history.add_challenge(challenge1);
 
         // Recent challenge: 10 seconds
         let mut challenge2 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
-        challenge2.start_time = Some(Utc::now() - Duration::seconds(10));
-        challenge2.end_time = Some(Utc::now());
+        challenge2.start_time = Some(Timestamp::now() - SignedDuration::from_secs(10));
+        challenge2.end_time = Some(Timestamp::now());
         history.add_challenge(challenge2);
 
         let metric = AverageTimeTakenMetric::new(history);
-        let trend = metric.get_trend(Duration::days(1));
+        let trend = metric.get_trend(SignedDuration::from_hours(24));
         assert_eq!(trend, Trend::Improving);
     }
 }

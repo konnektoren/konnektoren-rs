@@ -1,5 +1,5 @@
 use crate::tag::Tag;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use konnektoren_platform::i18n::{Language, TranslationMap};
 use serde::{Deserialize, Serialize};
 
@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 pub struct Faq {
     pub id: String,
     #[cfg_attr(feature = "schema", schemars(with = "String"))]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub question: String,
     pub answer: String,
     #[serde(default)]

@@ -1,5 +1,5 @@
 use crate::challenges::{ChallengeHistory, Performance, Timed};
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -15,7 +15,7 @@ pub struct PerformanceRecord {
     pub challenges_performance: Vec<ChallengePerformance>,
     pub total_challenges: usize,
     pub performance_percentage: u8,
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 }
 
 impl PerformanceRecord {
@@ -24,7 +24,7 @@ impl PerformanceRecord {
         user_profile_name: String,
         challenges_performance: Vec<ChallengePerformance>,
         total_challenges: usize,
-        date: DateTime<Utc>,
+        date: Timestamp,
     ) -> Self {
         let solved_challenges = challenges_performance.len();
         let performance_percentage =
@@ -52,7 +52,7 @@ impl PerformanceRecord {
             let performance = challenge.performance(&challenge.challenge_result) as u8;
             let elapsed_time = challenge
                 .elapsed_time()
-                .map(|d| d.num_milliseconds() as ChallengeTimeMilliseconds)
+                .map(|d| d.as_millis() as ChallengeTimeMilliseconds)
                 .unwrap_or(0);
 
             best_performance
@@ -99,7 +99,7 @@ impl PerformanceRecord {
             challenges_performance,
             total_challenges,
             performance_percentage,
-            date: Utc::now(),
+            date: Timestamp::now(),
         }
     }
 }
@@ -107,17 +107,17 @@ impl PerformanceRecord {
 impl Timed for PerformanceRecord {
     fn start(&mut self) {}
     fn update_end_time(&mut self) {}
-    fn elapsed_time(&self) -> Option<Duration> {
-        let mut elapsed_time = Duration::zero();
+    fn elapsed_time(&self) -> Option<SignedDuration> {
+        let mut elapsed_time = SignedDuration::ZERO;
         for (_, _, time) in &self.challenges_performance {
-            elapsed_time += Duration::milliseconds(*time as i64);
+            elapsed_time += SignedDuration::from_millis(*time as i64);
         }
         Some(elapsed_time)
     }
-    fn start_time(&self) -> Option<DateTime<Utc>> {
+    fn start_time(&self) -> Option<Timestamp> {
         Some(self.date)
     }
-    fn end_time(&self) -> Option<DateTime<Utc>> {
+    fn end_time(&self) -> Option<Timestamp> {
         let end_time = self.date + self.elapsed_time().unwrap_or_default();
         Some(end_time)
     }
@@ -153,11 +153,10 @@ impl PartialOrd for PerformanceRecord {
 mod tests {
     use super::*;
     use crate::challenges::{Challenge, ChallengeConfig, ChallengeType};
-    use chrono::offset::TimeZone;
 
     #[test]
     fn new_performance_record() {
-        let date = Utc.with_ymd_and_hms(2021, 1, 1, 0, 0, 0).unwrap();
+        let date = "2021-01-01T00:00:00Z".parse().unwrap();
         let performance_record = PerformanceRecord::new(
             "game_path_id".to_string(),
             "profile_name".to_string(),
@@ -195,9 +194,9 @@ mod tests {
 
     #[test]
     fn new_performance_record_from_history_multiple_challenges() {
-        let timestamp_0 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 0).unwrap();
-        let timestamp_10 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 10).unwrap();
-        let timestamp_20 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 20).unwrap();
+        let timestamp_0 = Timestamp::from_second(0).unwrap();
+        let timestamp_10 = Timestamp::from_second(10).unwrap();
+        let timestamp_20 = Timestamp::from_second(20).unwrap();
 
         let mut challenge1 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
         let mut challenge2 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
@@ -223,9 +222,9 @@ mod tests {
 
     #[test]
     fn new_performance_record_from_history_multiple_challenges_with_different_elapsed_time() {
-        let timestamp_0 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 0).unwrap();
-        let timestamp_10 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 10).unwrap();
-        let timestamp_20 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 20).unwrap();
+        let timestamp_0 = Timestamp::from_second(0).unwrap();
+        let timestamp_10 = Timestamp::from_second(10).unwrap();
+        let timestamp_20 = Timestamp::from_second(20).unwrap();
 
         let mut challenge1 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
         let mut challenge2 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
@@ -252,9 +251,9 @@ mod tests {
 
     #[test]
     fn elapsed_time() {
-        let timestamp_0 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 0).unwrap();
-        let timestamp_10 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 10).unwrap();
-        let timestamp_20 = Utc.with_ymd_and_hms(1970, 1, 1, 0, 0, 20).unwrap();
+        let timestamp_0 = Timestamp::from_second(0).unwrap();
+        let timestamp_10 = Timestamp::from_second(10).unwrap();
+        let timestamp_20 = Timestamp::from_second(20).unwrap();
 
         let mut challenge1 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
         let mut challenge2 = Challenge::new(&ChallengeType::default(), &ChallengeConfig::default());
@@ -273,10 +272,7 @@ mod tests {
             challenge_history,
         );
         assert_eq!(
-            performance_record
-                .elapsed_time()
-                .unwrap()
-                .num_milliseconds(),
+            performance_record.elapsed_time().unwrap().as_millis(),
             10 * 1000
         );
     }
@@ -287,7 +283,7 @@ mod tests {
             game_path_id: "".to_string(),
             profile_name: "a".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 10)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-01T00:00:00Z").unwrap()),
+            date: "2021-08-01T00:00:00Z".parse().unwrap(),
             performance_percentage: 90,
             total_challenges: 0,
         };
@@ -296,7 +292,7 @@ mod tests {
             game_path_id: "".to_string(),
             profile_name: "b".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 0)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-01T00:00:00Z").unwrap()),
+            date: "2021-08-01T00:00:00Z".parse().unwrap(),
             performance_percentage: 90,
             total_challenges: 0,
         };
@@ -305,7 +301,7 @@ mod tests {
             game_path_id: "".to_string(),
             profile_name: "c".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 10)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-02T00:00:00Z").unwrap()),
+            date: "2021-08-02T00:00:00Z".parse().unwrap(),
             performance_percentage: 100,
             total_challenges: 0,
         };
@@ -314,7 +310,7 @@ mod tests {
             game_path_id: "".to_string(),
             profile_name: "d".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 10)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-02T00:00:00Z").unwrap()),
+            date: "2021-08-02T00:00:00Z".parse().unwrap(),
             performance_percentage: 90,
             total_challenges: 0,
         };
@@ -369,28 +365,28 @@ mod tests {
         let a = PerformanceRecord {
             profile_name: "a".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 100)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-01T00:00:00Z").unwrap()),
+            date: "2021-08-01T00:00:00Z".parse().unwrap(),
             ..Default::default()
         };
 
         let b = PerformanceRecord {
             profile_name: "b".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 400)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-02T00:00:00Z").unwrap()),
+            date: "2021-08-02T00:00:00Z".parse().unwrap(),
             ..Default::default()
         };
 
         let c = PerformanceRecord {
             profile_name: "c".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 300)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-03T00:00:00Z").unwrap()),
+            date: "2021-08-03T00:00:00Z".parse().unwrap(),
             ..Default::default()
         };
 
         let d = PerformanceRecord {
             profile_name: "d".to_string(),
             challenges_performance: vec![("challenge_id".to_string(), 0, 200)],
-            date: DateTime::from(DateTime::parse_from_rfc3339("2021-08-04T00:00:00Z").unwrap()),
+            date: "2021-08-04T00:00:00Z".parse().unwrap(),
             ..Default::default()
         };
 

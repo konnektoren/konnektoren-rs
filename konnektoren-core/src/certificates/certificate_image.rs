@@ -167,7 +167,7 @@ pub fn create_certificate(
     );
 
     // Draw date
-    let date_str = format!("Issued on {}", certificate_data.date.format("%d %B %Y"));
+    let date_str = format!("Issued on {}", certificate_data.date.strftime("%d %B %Y"));
     draw_text_centered(
         &mut cert_image,
         &BODY_FONT,
@@ -242,7 +242,7 @@ pub fn draw_text_centered(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     #[test]
     fn test_create_certificate() {
@@ -251,7 +251,7 @@ mod tests {
             10,
             5,
             "Test Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let url = "https://example.com".to_string();
         let issuer = "Test Issuer";
@@ -269,7 +269,7 @@ mod tests {
             10,
             5,
             "Test Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let url = "https://example.com";
         let issuer = "Test Issuer";
@@ -287,7 +287,7 @@ mod tests {
             10,
             5,
             "Test Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
 
         // Create an extremely long URL that exceeds QR code capacity for EcLevel::H

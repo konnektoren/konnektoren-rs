@@ -1,7 +1,7 @@
 use crate::challenges::Timed;
 use crate::challenges::error::{ChallengeError, Result};
 use crate::challenges::{ChallengeConfig, ChallengeInput, ChallengeResult, ChallengeType};
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 
 use super::{Performance, Solvable};
@@ -11,8 +11,8 @@ pub struct Challenge<C = ChallengeType, R = ChallengeResult, Config = ChallengeC
     pub challenge_type: C,
     pub challenge_config: Config,
     pub challenge_result: Option<R>,
-    pub start_time: Option<DateTime<Utc>>,
-    pub end_time: Option<DateTime<Utc>>,
+    pub start_time: Option<Timestamp>,
+    pub end_time: Option<Timestamp>,
 }
 
 impl<C: Default, R, Config: Default> Default for Challenge<C, R, Config> {
@@ -166,26 +166,26 @@ impl<C: Performance<R>, R, Config> Performance<Option<R>> for Challenge<C, R, Co
 
 impl<C, R, Config> Timed for Challenge<C, R, Config> {
     fn start(&mut self) {
-        self.start_time = Some(Utc::now());
+        self.start_time = Some(Timestamp::now());
     }
 
     fn update_end_time(&mut self) {
-        self.end_time = Some(Utc::now());
+        self.end_time = Some(Timestamp::now());
     }
 
-    fn elapsed_time(&self) -> Option<Duration> {
+    fn elapsed_time(&self) -> Option<SignedDuration> {
         if let (Some(start), Some(end)) = (self.start_time, self.end_time) {
-            Some(end - start)
+            Some(end.duration_since(start))
         } else {
             None
         }
     }
 
-    fn start_time(&self) -> Option<DateTime<Utc>> {
+    fn start_time(&self) -> Option<Timestamp> {
         self.start_time
     }
 
-    fn end_time(&self) -> Option<DateTime<Utc>> {
+    fn end_time(&self) -> Option<Timestamp> {
         self.end_time
     }
 }
@@ -226,8 +226,11 @@ mod tests {
         let result = challenge.solve(input, 0).unwrap(); // ← Add task_index = 0
         assert!(result);
         let performance = challenge.performance(&challenge.challenge_result);
-        let time_difference = challenge.end_time.unwrap() - challenge.start_time.unwrap();
-        assert!(performance >= time_difference.num_seconds() as u32);
+        let time_difference = challenge
+            .end_time
+            .unwrap()
+            .duration_since(challenge.start_time.unwrap());
+        assert!(performance >= time_difference.as_secs() as u32);
     }
 
     #[test]
@@ -241,7 +244,7 @@ mod tests {
         let result = challenge.solve(input, 0).unwrap(); // ← Add task_index = 0
         assert!(result);
         let elapsed_time = challenge.elapsed_time().unwrap();
-        assert!(elapsed_time > Duration::zero());
+        assert!(elapsed_time > SignedDuration::ZERO);
     }
 
     #[test]

@@ -2,12 +2,12 @@ use super::super::Trend;
 use super::metric::Metric;
 use crate::challenges::ChallengeHistory;
 use crate::challenges::{Performance, PerformanceScale};
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 #[derive(Clone, PartialEq, Default)]
 pub struct SuccessRateMetric {
     history: ChallengeHistory,
-    reference_time: DateTime<Utc>,
+    reference_time: Timestamp,
     scale: PerformanceScale,
 }
 
@@ -19,7 +19,7 @@ impl SuccessRateMetric {
             .iter()
             .filter_map(|c| c.end_time)
             .max()
-            .unwrap_or_else(Utc::now);
+            .unwrap_or_else(Timestamp::now);
 
         Self {
             history,
@@ -55,7 +55,7 @@ impl SuccessRateMetric {
         (successful_challenges as f64 / total_challenges as f64) * 100.0
     }
 
-    pub fn get_trend(&self, time_window: Duration) -> Trend {
+    pub fn get_trend(&self, time_window: SignedDuration) -> Trend {
         let window_start = self.reference_time - time_window;
 
         // Split challenges into recent and older, sorting by start time
@@ -115,7 +115,7 @@ mod tests {
     use crate::challenges::challenge_type::tests::{
         BASE_TIMESTAMP, create_successful_challenge, create_unsuccessful_challenge,
     };
-    use chrono::{Duration, TimeZone, Utc};
+    use jiff::{SignedDuration, Timestamp};
 
     #[test]
     fn test_success_rate_calculation() {
@@ -181,32 +181,29 @@ mod tests {
 
         // Add an older unsuccessful challenge (3 days ago)
         let mut old_challenge = create_unsuccessful_challenge();
-        old_challenge.start_time = Some(
-            Utc.timestamp_opt(BASE_TIMESTAMP - 3 * 24 * 3600, 0)
-                .unwrap(),
-        );
-        old_challenge.end_time = Some(
-            Utc.timestamp_opt(BASE_TIMESTAMP - 3 * 24 * 3600 + 3600, 0)
-                .unwrap(),
-        );
+        old_challenge.start_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 3 * 24 * 3600).unwrap());
+        old_challenge.end_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 3 * 24 * 3600 + 3600).unwrap());
         history.add_challenge(old_challenge);
 
         // Add recent successful challenges (within last day)
         let mut recent_challenge1 = create_successful_challenge();
         recent_challenge1.start_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 12 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 12 * 3600).unwrap());
         recent_challenge1.end_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 11 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 11 * 3600).unwrap());
         history.add_challenge(recent_challenge1);
 
         let mut recent_challenge2 = create_successful_challenge();
         recent_challenge2.start_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 6 * 3600, 0).unwrap());
-        recent_challenge2.end_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP - 5 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 6 * 3600).unwrap());
+        recent_challenge2.end_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 5 * 3600).unwrap());
         history.add_challenge(recent_challenge2);
 
         let metric = SuccessRateMetric::new(history);
-        let trend = metric.get_trend(Duration::days(2));
+        let trend = metric.get_trend(SignedDuration::from_hours(2 * 24));
         assert_eq!(
             trend,
             Trend::Improving,
@@ -220,32 +217,29 @@ mod tests {
 
         // Add older successful challenge (3 days ago)
         let mut old_challenge = create_successful_challenge();
-        old_challenge.start_time = Some(
-            Utc.timestamp_opt(BASE_TIMESTAMP - 3 * 24 * 3600, 0)
-                .unwrap(),
-        );
-        old_challenge.end_time = Some(
-            Utc.timestamp_opt(BASE_TIMESTAMP - 3 * 24 * 3600 + 3600, 0)
-                .unwrap(),
-        );
+        old_challenge.start_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 3 * 24 * 3600).unwrap());
+        old_challenge.end_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 3 * 24 * 3600 + 3600).unwrap());
         history.add_challenge(old_challenge);
 
         // Add recent unsuccessful challenges (within last day)
         let mut recent_challenge1 = create_unsuccessful_challenge();
         recent_challenge1.start_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 12 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 12 * 3600).unwrap());
         recent_challenge1.end_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 11 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 11 * 3600).unwrap());
         history.add_challenge(recent_challenge1);
 
         let mut recent_challenge2 = create_unsuccessful_challenge();
         recent_challenge2.start_time =
-            Some(Utc.timestamp_opt(BASE_TIMESTAMP - 6 * 3600, 0).unwrap());
-        recent_challenge2.end_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP - 5 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 6 * 3600).unwrap());
+        recent_challenge2.end_time =
+            Some(Timestamp::from_second(BASE_TIMESTAMP - 5 * 3600).unwrap());
         history.add_challenge(recent_challenge2);
 
         let metric = SuccessRateMetric::new(history);
-        let trend = metric.get_trend(Duration::days(2));
+        let trend = metric.get_trend(SignedDuration::from_hours(2 * 24));
         assert_eq!(
             trend,
             Trend::Declining,
@@ -256,31 +250,32 @@ mod tests {
     #[test]
     fn test_stable_trend() {
         let mut history = ChallengeHistory::new();
-        let window = Duration::days(2);
+        let window = SignedDuration::from_hours(2 * 24);
 
         // First period - older challenges
         let mut old_successful = create_successful_challenge();
         let old_time = BASE_TIMESTAMP - 3 * 24 * 3600;
-        old_successful.start_time = Some(Utc.timestamp_opt(old_time, 0).unwrap());
-        old_successful.end_time = Some(Utc.timestamp_opt(old_time + 3600, 0).unwrap());
+        old_successful.start_time = Some(Timestamp::from_second(old_time).unwrap());
+        old_successful.end_time = Some(Timestamp::from_second(old_time + 3600).unwrap());
         history.add_challenge(old_successful);
 
         let mut old_unsuccessful = create_unsuccessful_challenge();
-        old_unsuccessful.start_time = Some(Utc.timestamp_opt(old_time + 4 * 3600, 0).unwrap());
-        old_unsuccessful.end_time = Some(Utc.timestamp_opt(old_time + 5 * 3600, 0).unwrap());
+        old_unsuccessful.start_time = Some(Timestamp::from_second(old_time + 4 * 3600).unwrap());
+        old_unsuccessful.end_time = Some(Timestamp::from_second(old_time + 5 * 3600).unwrap());
         history.add_challenge(old_unsuccessful);
 
         // Second period - recent challenges with same pattern
         let mut recent_successful = create_successful_challenge();
         let recent_time = BASE_TIMESTAMP - 12 * 3600;
-        recent_successful.start_time = Some(Utc.timestamp_opt(recent_time, 0).unwrap());
-        recent_successful.end_time = Some(Utc.timestamp_opt(recent_time + 3600, 0).unwrap());
+        recent_successful.start_time = Some(Timestamp::from_second(recent_time).unwrap());
+        recent_successful.end_time = Some(Timestamp::from_second(recent_time + 3600).unwrap());
         history.add_challenge(recent_successful);
 
         let mut recent_unsuccessful = create_unsuccessful_challenge();
         recent_unsuccessful.start_time =
-            Some(Utc.timestamp_opt(recent_time + 4 * 3600, 0).unwrap());
-        recent_unsuccessful.end_time = Some(Utc.timestamp_opt(recent_time + 5 * 3600, 0).unwrap());
+            Some(Timestamp::from_second(recent_time + 4 * 3600).unwrap());
+        recent_unsuccessful.end_time =
+            Some(Timestamp::from_second(recent_time + 5 * 3600).unwrap());
         history.add_challenge(recent_unsuccessful);
 
         let metric = SuccessRateMetric::new(history);
@@ -303,7 +298,7 @@ mod tests {
             "Empty history should have 0% success rate"
         );
         assert_eq!(
-            metric.get_trend(Duration::days(7)),
+            metric.get_trend(SignedDuration::from_hours(7 * 24)),
             Trend::Stable,
             "Empty history should have stable trend"
         );

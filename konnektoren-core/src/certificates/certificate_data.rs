@@ -2,11 +2,12 @@ use super::keypair_from_static_str;
 use crate::certificates::error::{CertificateError, Result};
 use crate::challenges::PerformanceRecord;
 use base64::{Engine as _, engine::general_purpose};
-use chrono::{DateTime, Utc};
 use ed25519_dalek::{Signature, Signer, Verifier, ed25519::SignatureBytes};
-use serde::{Deserialize, Serialize};
+use jiff::Timestamp;
+use serde::{Deserialize, Serialize, Serializer};
 use sha2::Digest;
 use sha2::Sha256;
+use std::result::Result as StdResult;
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Hash, Eq, Default)]
 pub struct CertificateData {
@@ -15,8 +16,22 @@ pub struct CertificateData {
     pub solved_challenges: usize,
     pub performance_percentage: u8,
     pub profile_name: String,
-    pub date: DateTime<Utc>,
+    #[serde(serialize_with = "serialize_date")]
+    pub date: Timestamp,
     pub signature: Option<Vec<u8>>,
+}
+
+/// Writes 0, 3, 6 or 9 fractional digits, like `chrono` did.
+///
+/// Signatures cover this text, so any other format invalidates issued certificates.
+fn serialize_date<S: Serializer>(date: &Timestamp, serializer: S) -> StdResult<S::Ok, S::Error> {
+    let digits = match date.subsec_nanosecond() {
+        0 => 0,
+        nanos if nanos % 1_000_000 == 0 => 3,
+        nanos if nanos % 1_000 == 0 => 6,
+        _ => 9,
+    };
+    serializer.collect_str(&format_args!("{date:.digits$}"))
 }
 
 impl CertificateData {
@@ -25,7 +40,7 @@ impl CertificateData {
         total_challenges: usize,
         solved_challenges: usize,
         player_name: String,
-        date: DateTime<Utc>,
+        date: Timestamp,
     ) -> Self {
         let performance_percentage =
             ((solved_challenges as f64 / total_challenges as f64) * 100.0) as u8;
@@ -155,7 +170,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let base64_encoded = certificate_data.to_base64().unwrap();
         let decoded_certificate_data = CertificateData::from_base64(&base64_encoded).unwrap();
@@ -171,7 +186,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let encoded = certificate_data.to_base64().unwrap();
 
@@ -189,7 +204,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
 
         // Re-encode using STANDARD as legacy code did.
@@ -223,7 +238,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         assert_eq!(certificate_data.game_path_name, "Level A1");
         assert_eq!(certificate_data.total_challenges, 12);
@@ -238,7 +253,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
 
         certificate_data.create_signature().unwrap();
@@ -257,7 +272,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
 
         // Signature hasn't been created yet
@@ -272,7 +287,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let sha256 = certificate_data.to_sha256().unwrap();
         assert_eq!(sha256.len(), 64);
@@ -285,7 +300,7 @@ mod tests {
             12,
             10,
             "Player".to_string(),
-            Utc::now(),
+            Timestamp::now(),
         );
         let certificate_data_copy = certificate_data.new_data_copy();
         assert_eq!(certificate_data, certificate_data_copy);
@@ -304,7 +319,7 @@ mod tests {
             challenges_performance: vec![],
             performance_percentage: 0,
             profile_name: "Player".to_string(),
-            date: Utc::now(),
+            date: Timestamp::now(),
         };
 
         let certificate_data: CertificateData = performance_record.into();

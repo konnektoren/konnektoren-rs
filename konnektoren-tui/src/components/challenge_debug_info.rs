@@ -136,7 +136,7 @@ impl ChallengeDebugInfo<'_> {
                 "elapsed_seconds: {}",
                 challenge
                     .elapsed_time()
-                    .map(|elapsed| elapsed.num_seconds().to_string())
+                    .map(|elapsed| elapsed.as_secs().to_string())
                     .unwrap_or_else(|| "-".to_string())
             )));
             push_yaml(

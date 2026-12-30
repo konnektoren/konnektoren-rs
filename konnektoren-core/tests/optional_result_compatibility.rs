@@ -15,8 +15,8 @@ struct LegacyChallenge {
     challenge_type: ChallengeType,
     challenge_config: ChallengeConfig,
     challenge_result: ChallengeResult,
-    start_time: Option<chrono::DateTime<chrono::Utc>>,
-    end_time: Option<chrono::DateTime<chrono::Utc>>,
+    start_time: Option<jiff::Timestamp>,
+    end_time: Option<jiff::Timestamp>,
 }
 
 #[test]

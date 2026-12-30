@@ -272,7 +272,7 @@ pub mod tests {
     };
     use strum::IntoEnumIterator;
 
-    use chrono::{TimeZone, Utc};
+    use jiff::Timestamp;
 
     // Base timestamp for tests
     pub const BASE_TIMESTAMP: i64 = 1700000000;
@@ -304,7 +304,7 @@ pub mod tests {
         let mut challenge = Challenge::new(&challenge_type, &ChallengeConfig::default());
 
         // Set fixed timestamps
-        challenge.start_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP, 0).unwrap());
+        challenge.start_time = Some(Timestamp::from_second(BASE_TIMESTAMP).unwrap());
 
         // Add correct answer (id: 0)
         challenge.challenge_result = Some(ChallengeResult::MultipleChoice(vec![
@@ -314,7 +314,7 @@ pub mod tests {
             },
         ]));
 
-        challenge.end_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP + 3600, 0).unwrap()); // 1 hour later
+        challenge.end_time = Some(Timestamp::from_second(BASE_TIMESTAMP + 3600).unwrap()); // 1 hour later
         challenge
     }
 
@@ -344,7 +344,7 @@ pub mod tests {
         let mut challenge = Challenge::new(&challenge_type, &ChallengeConfig::default());
 
         // Set fixed timestamps
-        challenge.start_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP + 7200, 0).unwrap()); // 2 hours after base
+        challenge.start_time = Some(Timestamp::from_second(BASE_TIMESTAMP + 7200).unwrap()); // 2 hours after base
 
         // Add wrong answer (id: 1)
         challenge.challenge_result = Some(ChallengeResult::MultipleChoice(vec![
@@ -354,7 +354,7 @@ pub mod tests {
             },
         ]));
 
-        challenge.end_time = Some(Utc.timestamp_opt(BASE_TIMESTAMP + 10800, 0).unwrap()); // 3 hours after base
+        challenge.end_time = Some(Timestamp::from_second(BASE_TIMESTAMP + 10800).unwrap()); // 3 hours after base
         challenge
     }
 

@@ -11,7 +11,7 @@ pub struct FaqData {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Datelike, Utc};
+    use jiff::Timestamp;
     use konnektoren_platform::i18n::Language;
 
     const FAQ_YAML: &str = include_str!("../../../assets/faqs.yml");
@@ -66,7 +66,10 @@ mod tests {
             assert!(!faq.answer.is_empty(), "Answer should not be empty");
             assert!(!faq.tags.is_empty(), "Tags should not be empty");
             assert!(
-                faq.timestamp.year() >= 2024,
+                faq.timestamp
+                    .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                    .year()
+                    >= 2024,
                 "Timestamp should be 2024 or later"
             );
         }
@@ -107,7 +110,7 @@ mod tests {
 
     #[test]
     fn test_faq_sorting() {
-        let timestamps: Vec<DateTime<Utc>> = load().faqs.iter().map(|faq| faq.timestamp).collect();
+        let timestamps: Vec<Timestamp> = load().faqs.iter().map(|faq| faq.timestamp).collect();
 
         for i in 1..timestamps.len() {
             assert!(

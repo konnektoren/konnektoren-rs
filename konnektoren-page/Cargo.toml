@@ -20,3 +20,6 @@ critical-section = { version = "1", features = ["std"] }
 # konnektoren-core (via konnektoren-tui) uses uuid, which needs an explicit
 # randomness source on wasm32-unknown-unknown.
 uuid = { workspace = true, features = ["js"] }
+# konnektoren-core also uses petname, whose rand dependency needs getrandom's
+# browser backend.
+getrandom = { version = "0.4", features = ["wasm_js"] }

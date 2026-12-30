@@ -234,9 +234,9 @@ async fn user_completes_challenge_with_performance_and_time(
         }
 
         // Set specific time
-        use chrono::Utc;
-        let start = Utc::now();
-        let end = start + chrono::Duration::seconds(seconds);
+        use jiff::Timestamp;
+        let start = Timestamp::now();
+        let end = start + jiff::SignedDuration::from_secs(seconds);
         challenge.start_time = Some(start);
         challenge.end_time = Some(end);
     }

@@ -12,7 +12,7 @@ output-junit = ["cucumber/output-junit"]
 
 [dependencies]
 base64 = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 cucumber = { workspace = true }
 konnektoren-rs = { path = "..", features = ["achievements"] }
 tracing = { workspace = true }

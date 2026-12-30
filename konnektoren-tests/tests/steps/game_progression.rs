@@ -31,8 +31,8 @@ async fn user_completed_all_but_one_challenge(world: &mut BddWorld) {
         let mut challenge = Challenge::new(challenge_type, challenge_config);
 
         // Set start and end time (simulate completion)
-        challenge.start_time = Some(chrono::Utc::now());
-        challenge.end_time = Some(chrono::Utc::now());
+        challenge.start_time = Some(jiff::Timestamp::now());
+        challenge.end_time = Some(jiff::Timestamp::now());
 
         // Add to challenge history
         world.game.challenge_history.add_challenge(challenge);
@@ -51,8 +51,8 @@ async fn user_completes_final_challenge(world: &mut BddWorld) {
     let mut challenge = Challenge::new(challenge_type, challenge_config);
 
     // Set start and end time (simulate completion)
-    challenge.start_time = Some(chrono::Utc::now());
-    challenge.end_time = Some(chrono::Utc::now());
+    challenge.start_time = Some(jiff::Timestamp::now());
+    challenge.end_time = Some(jiff::Timestamp::now());
 
     // Add to challenge history and update game state
     world.game.challenge_history.add_challenge(challenge);
@@ -132,8 +132,8 @@ async fn user_completed_some_challenges(world: &mut BddWorld, completed: usize, 
         let mut challenge = Challenge::new(challenge_type, challenge_config);
 
         // Mark as completed
-        challenge.start_time = Some(chrono::Utc::now());
-        challenge.end_time = Some(chrono::Utc::now());
+        challenge.start_time = Some(jiff::Timestamp::now());
+        challenge.end_time = Some(jiff::Timestamp::now());
 
         // Add to challenge history
         world.game.challenge_history.add_challenge(challenge);

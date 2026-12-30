@@ -16,7 +16,7 @@ default = []
 schema = ["dep:schemars", "konnektoren-platform/schema"]
 
 [dependencies]
-chrono = { workspace = true }
+jiff = { workspace = true }
 konnektoren-platform = { path = "../konnektoren-platform" }
 schemars = { workspace = true, optional = true }
 serde = { workspace = true }

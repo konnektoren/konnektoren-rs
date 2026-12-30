@@ -1,23 +1,23 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Coupon {
-    pub id: Uuid,                       // Unique identifier for the coupon
-    pub code: String,                   // User-friendly coupon code (e.g., "SPRING25")
-    pub challenge_ids: Vec<String>,     // IDs of challenges this coupon applies to
-    pub max_uses: u32,                  // Maximum number of times this coupon can be used
-    pub uses_remaining: u32,            // Number of uses left
-    pub expiration_date: DateTime<Utc>, // Date and time the coupon expires
+    pub id: Uuid,                   // Unique identifier for the coupon
+    pub code: String,               // User-friendly coupon code (e.g., "SPRING25")
+    pub challenge_ids: Vec<String>, // IDs of challenges this coupon applies to
+    pub max_uses: u32,              // Maximum number of times this coupon can be used
+    pub uses_remaining: u32,        // Number of uses left
+    pub expiration_date: Timestamp, // Date and time the coupon expires
     pub used_by: Vec<String>, // Trace IDs of requests that used this coupon.  This will be a trace ID in practice.
 }
 
 #[derive(Debug, Error)]
 pub enum CouponRedemptionError {
     #[error("Coupon expired on {0}")]
-    Expired(DateTime<Utc>),
+    Expired(Timestamp),
     #[error("Coupon already used with this trace ID")]
     AlreadyUsed,
     #[error("Invalid challenge ID for this coupon")]
@@ -31,7 +31,7 @@ impl Coupon {
         code: String,
         challenge_ids: Vec<String>,
         max_uses: u32,
-        expiration_date: DateTime<Utc>,
+        expiration_date: Timestamp,
     ) -> Self {
         Coupon {
             id: Uuid::new_v4(),
@@ -46,7 +46,7 @@ impl Coupon {
 
     pub fn is_valid(&self, challenge_id: &str, user_id: &str) -> bool {
         // Check for expiration
-        if self.expiration_date < Utc::now() {
+        if self.expiration_date < Timestamp::now() {
             return false;
         }
 
@@ -69,7 +69,7 @@ impl Coupon {
     }
 
     pub fn redeem(&mut self, user_id: String) -> Result<(), CouponRedemptionError> {
-        if self.expiration_date < Utc::now() {
+        if self.expiration_date < Timestamp::now() {
             return Err(CouponRedemptionError::Expired(self.expiration_date));
         }
         if self.uses_remaining == 0 {
@@ -87,11 +87,11 @@ impl Coupon {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::Duration;
+    use jiff::SignedDuration;
 
     #[test]
     fn test_coupon_creation() {
-        let expiration_date = Utc::now() + Duration::days(7);
+        let expiration_date = Timestamp::now() + SignedDuration::from_hours(7 * 24);
         let coupon = Coupon::new(
             "TEST1234".to_string(),
             vec!["challenge1".to_string(), "challenge2".to_string()],
@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn test_coupon_redemption() {
-        let expiration_date = Utc::now() + Duration::days(7);
+        let expiration_date = Timestamp::now() + SignedDuration::from_hours(7 * 24);
         let mut coupon = Coupon::new(
             "TEST1234".to_string(),
             vec!["challenge1".to_string()],
@@ -118,7 +118,7 @@ mod tests {
         assert!(coupon.redeem(trace_id.clone()).is_err()); // Already used
         assert_eq!(coupon.uses_remaining, 0);
 
-        let expiration_date_past = Utc::now() - Duration::days(1);
+        let expiration_date_past = Timestamp::now() - SignedDuration::from_hours(24);
         let mut coupon_past = Coupon::new(
             "TEST1235".to_string(),
             vec!["challenge1".to_string()],
@@ -130,7 +130,7 @@ mod tests {
 
     #[test]
     fn test_coupon_redemption_expired() {
-        let expiration_date_past = Utc::now() - Duration::days(1);
+        let expiration_date_past = Timestamp::now() - SignedDuration::from_hours(24);
         let mut coupon = Coupon::new(
             "TEST1235".to_string(),
             vec!["challenge1".to_string()],
