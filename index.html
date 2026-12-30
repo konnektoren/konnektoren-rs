@@ -23,7 +23,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/konnektoren-rs/konnektoren-page-74520aff004ab987_bg.wasm' });
+    wasm = await init({ module_or_path: '/konnektoren-rs/konnektoren-page-4c2790a946a9fb08_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -97,7 +97,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         min-height: 0;
       }
     </style>
-  <link rel="modulepreload" href="/konnektoren-rs/konnektoren-page-14a1527760f58a9f.js" crossorigin="anonymous" integrity="sha384-wGFnexqHJ7/+aIU9JFLoa2oVJmREJxMapGu+03M9f51WxjQqXF6ASON/xC0khGwK"><link rel="preload" href="/konnektoren-rs/konnektoren-page-74520aff004ab987_bg.wasm" crossorigin="anonymous" integrity="sha384-2xm6ApR53mb3ebbA7lcBV9Lh1pV+YM7ljlFmurDmvJYWzPfPBRSHGhdFJkn8D5jI" as="fetch" type="application/wasm"></head>
+  <link rel="modulepreload" href="/konnektoren-rs/konnektoren-page-14a1527760f58a9f.js" crossorigin="anonymous" integrity="sha384-wGFnexqHJ7/+aIU9JFLoa2oVJmREJxMapGu+03M9f51WxjQqXF6ASON/xC0khGwK"><link rel="preload" href="/konnektoren-rs/konnektoren-page-4c2790a946a9fb08_bg.wasm" crossorigin="anonymous" integrity="sha384-7Xc2LCqTbbi7arhzmR4245T7utDOUviyO8CveZmr6RT6FW8Q7lQs+j5Z59rwYqO+" as="fetch" type="application/wasm"></head>
   <body>
     <nav class="topbar">
       <a
