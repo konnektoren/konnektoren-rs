@@ -24,7 +24,7 @@ build:
 
 # Run tests
 test:
-    cargo test --workspace
+    cargo test --workspace --all-features
 
 # Format code
 fmt:
@@ -36,7 +36,7 @@ fmt-check:
 
 # Run linter
 lint:
-    cargo clippy --workspace -- -D warnings
+    cargo clippy --workspace --all-features -- -D warnings
 
 # Documentation
 doc:

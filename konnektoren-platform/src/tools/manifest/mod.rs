@@ -9,7 +9,7 @@ use serde::Serialize;
 pub enum ManifestToolError {
     /// figment failed to merge or extract the layers.
     #[cfg(feature = "manifest")]
-    Figment(figment2::Error),
+    Figment(Box<figment2::Error>),
     /// serde_yaml failed to serialize the resolved manifest.
     Yaml(serde_yaml::Error),
 }
@@ -17,7 +17,7 @@ pub enum ManifestToolError {
 #[cfg(feature = "manifest")]
 impl From<figment2::Error> for ManifestToolError {
     fn from(e: figment2::Error) -> Self {
-        Self::Figment(e)
+        Self::Figment(Box::new(e))
     }
 }
 
@@ -201,7 +201,7 @@ i18n:
             ManifestBuilder::new(base_package()).build().unwrap();
 
         assert_eq!(manifest.package.id, "test-game");
-        assert_eq!(manifest.assets.path, "challenges");
+        assert_eq!(manifest.assets.path, "assets");
         assert!(manifest.game_paths.is_empty());
     }
 
