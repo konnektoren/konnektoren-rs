@@ -2,6 +2,8 @@
 name = "konnektoren-tests"
 edition = { workspace = true }
 version = { workspace = true }
+readme = "README.md"
+repository = { workspace = true }
 description = "BDD and integration tests for Konnektoren"
 keywords = ["konnektoren", "tests", "bdd"]
 

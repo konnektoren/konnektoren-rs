@@ -4,6 +4,7 @@ description = "Rust implementation of Konnektoren language learning"
 keywords = ["konnektoren", "language", "education"]
 edition = { workspace = true }
 version = { workspace = true }
+readme = "README.md"
 license = { workspace = true }
 repository = { workspace = true }
 authors = { workspace = true }
@@ -45,6 +46,7 @@ version = "0.10.1"
 license = "MIT"
 repository = "https://github.com/konnektoren/konnektoren-rs"
 authors = ["Christian M <chriamue@gmail.com>"]
+readme = "README.md"
 
 [workspace.dependencies]
 # Core serialization and common utilities

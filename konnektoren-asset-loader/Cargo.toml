@@ -3,6 +3,7 @@ name = "konnektoren-asset-loader"
 description = "Feature-rich, framework-free asset loading for Konnektoren"
 edition = { workspace = true }
 version = { workspace = true }
+readme = "README.md"
 license = { workspace = true }
 repository = { workspace = true }
 authors = { workspace = true }

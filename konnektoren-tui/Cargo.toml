@@ -2,6 +2,9 @@
 name = "konnektoren-tui"
 edition = { workspace = true }
 version = { workspace = true }
+description = "Terminal user interface for Konnektoren"
+readme = { workspace = true }
+repository = { workspace = true }
 default-run = "konnektoren-tui"
 
 [[bin]]

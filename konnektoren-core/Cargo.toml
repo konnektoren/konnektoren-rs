@@ -2,6 +2,8 @@
 name = "konnektoren-core"
 edition = { workspace = true }
 version = { workspace = true }
+readme = { workspace = true }
+repository = { workspace = true }
 description = "Core library for Konnektoren"
 keywords = ["konnektoren", "core", "library"]
 

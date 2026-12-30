@@ -3,6 +3,7 @@ name = "konnektoren-asset-loader-derive"
 description = "Derive macros for konnektoren-asset-loader"
 edition = { workspace = true }
 version = { workspace = true }
+readme = { workspace = true }
 license = { workspace = true }
 repository = { workspace = true }
 authors = { workspace = true }

@@ -2,6 +2,8 @@
 name = "konnektoren-platform"
 edition = { workspace = true }
 version = { workspace = true }
+readme = { workspace = true }
+repository = { workspace = true }
 description = "Platform library for Konnektoren"
 keywords = ["konnektoren", "platform", "library"]
 include = ["src/**/*", "assets/**/*"]
