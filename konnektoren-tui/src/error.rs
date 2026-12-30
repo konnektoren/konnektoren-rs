@@ -19,6 +19,10 @@ pub enum Error {
 
     #[error("Manifest asset error: {0}")]
     ManifestAssets(#[from] crate::manifest_assets::ManifestAssetError),
+
+    #[cfg(feature = "ssh")]
+    #[error("SSH error: {0}")]
+    Ssh(#[from] russh::Error),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

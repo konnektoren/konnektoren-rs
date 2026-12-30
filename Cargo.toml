@@ -63,7 +63,6 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-wasm = "0.2"
 thiserror = "2"
-anyhow = "1"
 
 # WASM dependencies - major versions only for flexibility
 wasm-bindgen = "0.2"

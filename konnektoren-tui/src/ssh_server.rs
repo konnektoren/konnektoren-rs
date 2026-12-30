@@ -139,7 +139,7 @@ impl SshServer {
             loop {
                 tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
 
-                for (_, (terminal, app)) in clients.lock().await.iter_mut() {
+                for (terminal, app) in clients.lock().await.values_mut() {
                     // Optionally do periodic updates here
                     let _ = terminal.draw(|f| {
                         f.render_widget(&*app, f.area());
@@ -191,7 +191,7 @@ impl Server for SshServer {
 }
 
 impl Handler for SshServer {
-    type Error = anyhow::Error;
+    type Error = Error;
 
     async fn channel_open_session(
         &mut self,
