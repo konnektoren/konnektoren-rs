@@ -14,7 +14,7 @@ required-features = ["crossterm"]
 
 [[bin]]
 name = "konnektoren-tui-ssh"
-path = "src/bin/ssh-server.rs"
+path = "src/bin/ssh_server.rs"
 required-features = ["ssh"]
 
 [features]

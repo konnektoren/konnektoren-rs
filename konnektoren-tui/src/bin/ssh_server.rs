@@ -54,6 +54,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(not(feature = "ssh"))]
 fn main() {
     eprintln!("This binary requires the 'ssh' feature to be enabled.");
-    eprintln!("Build with: cargo build --bin ssh-server --features ssh");
+    eprintln!("Build with: cargo build --bin konnektoren-tui-ssh --features ssh");
     std::process::exit(1);
 }
